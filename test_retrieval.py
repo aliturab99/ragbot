@@ -12,48 +12,44 @@ embadding_model = os.getenv("EMBEDDING_MODEL") if os.getenv("EMBEDDING_MODEL") e
 default_k = 3
 
 def loading_vectorstore():
-    try:
-        print("========== FAISS VERIFICATION ==========")
+    print("========== FAISS VERIFICATION ==========")
 
-        print("Checking Database Files...")
-        faiss_file = vectorstore_path / "index.faiss"
-        pickle_file = vectorstore_path / "index.pkl"
+    print("Checking Database Files...")
+    faiss_file = vectorstore_path / "index.faiss"
+    pickle_file = vectorstore_path / "index.pkl"
 
-        if not faiss_file.exists():
-            raise FileNotFoundError("index.faiss is missing!")
+    if not faiss_file.exists():
+        raise FileNotFoundError("index.faiss is missing!")
 
-        if not pickle_file.exists():
-            raise FileNotFoundError("index.pkl is missing!")
-        
-        print("index.faiss: Found")
-        print("index.pkl: Found")
+    if not pickle_file.exists():
+        raise FileNotFoundError("index.pkl is missing!")
 
-        print("Verifying Embedding dimensions...")
+    print("index.faiss: Found")
+    print("index.pkl: Found")
 
-        embeddings = HuggingFaceEmbeddings(
-            model_name=embadding_model,
-            model_kwargs={"device": "cpu"},
-            encode_kwargs={"normalize_embeddings": True}
-        )
+    print("Verifying Embedding dimensions...")
 
-        test_embedding = embeddings.embed_query("Test embedding compatibility.")
-        dimension = len(test_embedding)
-        print(f"Embedding dimensions: {dimension}")
+    embeddings = HuggingFaceEmbeddings(
+        model_name=embadding_model,
+        model_kwargs={"device": "cpu"},
+        encode_kwargs={"normalize_embeddings": True}
+    )
 
-        print("Loading FAISS database...")
+    test_embedding = embeddings.embed_query("Test embedding compatibility.")
+    dimension = len(test_embedding)
+    print(f"Embedding dimensions: {dimension}")
 
-        vectorstore = FAISS.load_local(
-            folder_path=str(vectorstore_path),
-            embeddings=embeddings,
-            allow_dangerous_deserialization=True
-        )
+    print("Loading FAISS database...")
 
-        print(f"Database loaded: {vectorstore.index.ntotal} vectors")
+    vectorstore = FAISS.load_local(
+        folder_path=str(vectorstore_path),
+        embeddings=embeddings,
+        allow_dangerous_deserialization=True
+    )
 
-        return vectorstore
+    print(f"Database loaded: {vectorstore.index.ntotal} vectors")
 
-    except Exception as e:
-        print(f"Error loading vectorstore: {e}")
+    return vectorstore
 
 
 def create_retriever(vectorstore, k=default_k):
