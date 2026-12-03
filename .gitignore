@@ -1,4 +1,6 @@
 venv
+data
+
 
 # Environment File
 .env
